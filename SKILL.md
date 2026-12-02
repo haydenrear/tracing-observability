@@ -1,6 +1,6 @@
 ---
 name: tracing-observability
-description: Use when instrumenting Python libraries or JVM-native applications with standardized structured JSON logging, OpenTelemetry spans and metrics, W3C propagation, and bounded fail-open flushes; package-owned providers default to OTLP delivery to the shared monitoring cluster.
+description: Use when instrumenting Python libraries, JVM-native applications or Rust programs with standardized structured JSON logging, OpenTelemetry spans and metrics, W3C propagation, and bounded fail-open flushes; package-owned providers default to OTLP delivery to the shared monitoring cluster.
 skill-imports: []
 metadata:
   focus: client-side-python-instrumentation
@@ -12,12 +12,13 @@ metadata:
     - references/python/jaeger-spans.md
     - references/python/opentelemetry-metrics.md
     - references/python/distribution.md
+    - references/rust/consumer-contract.md
 ---
 
 # tracing-observability
 
 Use this skill for client-side Python instrumentation and for the shared wire and
-lifecycle contract implemented with native OpenTelemetry SDKs in JVM consumers.
+lifecycle contract implemented with native OpenTelemetry SDKs in JVM and Rust consumers.
 Deployment and cluster operations are handled by the deploy skill, not this skill.
 
 ## Where Telemetry Goes
@@ -52,10 +53,12 @@ Use `monitoring trace <id>` to see a trace across all three signals.
 - TOML config loading for application/library setup
 - Skill-managed helper CLI: `tracing-observability-install`
 - Immutable Python source-pin and JVM-native consumption contract
+- Rust-native consumer contract (no crate is published; implement it with
+  `opentelemetry-rust`)
 
 ## Start Here
 
-Use these Python references:
+Use these references (Python, plus the JVM and Rust consumer contracts):
 
 - [Structured logging](references/python/structured-logging.md):
   configure JSON stdout/OTLP delivery modes, standard log keys, and library
@@ -69,6 +72,10 @@ Use these Python references:
 - [Distribution and JVM consumption](references/python/distribution.md): pin
   the Python package immutably and implement the same W3C/flush contract in
   JVM consumers without embedding Python.
+- [Rust consumers](references/rust/consumer-contract.md): the same contract
+  for Rust programs using `opentelemetry-rust`. Covers cross-task context,
+  child-process `TRACEPARENT` injection with proof of arrival, the
+  correlation counter's policy, and fail-open shutdown, including SIGTERM.
 
 ## Span Rules
 

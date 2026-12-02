@@ -52,3 +52,11 @@ OpenTelemetry Java SDK:
 
 This is a shared behavior and wire contract, not a requirement for Python and
 JVM consumers to share an implementation artifact.
+
+## Rust
+
+Rust consumers follow the same rule as JVM consumers: implement the shared
+contract natively, with `opentelemetry-rust`, and do not wrap Python. The
+Rust-specific clauses are in
+[Rust consumers](../rust/consumer-contract.md): cross-task context, spawn-env
+injection, blocking exporters built before the runtime, and SIGTERM flushing.
