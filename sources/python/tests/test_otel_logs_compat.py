@@ -132,3 +132,41 @@ def test_package_import_touches_no_deprecated_opentelemetry_module():
             if name.startswith("tracing_skill_observability"):
                 del sys.modules[name]
         sys.modules.update(saved)
+
+
+def test_reporting_exporter_forwards_shutdown_budget_only_where_accepted():
+    from tracing_skill_observability.logging import _StderrReportingExporter
+
+    class TakesBudget:
+        def shutdown(self, timeout_millis=30_000):
+            self.seen = timeout_millis
+
+    class TakesNothing:
+        def shutdown(self):
+            self.seen = "no-arguments"
+
+    with_budget, without_budget = TakesBudget(), TakesNothing()
+
+    _StderrReportingExporter(with_budget).shutdown(timeout_millis=250)
+    _StderrReportingExporter(without_budget).shutdown(timeout_millis=250)
+    assert with_budget.seen == 250
+    assert without_budget.seen == "no-arguments"
+
+    _StderrReportingExporter(with_budget).shutdown()
+    assert with_budget.seen == 30_000
+
+
+def test_configured_otlp_provider_shuts_down_cleanly():
+    """The real batch processor and OTLP exporter, on whichever SDK is installed."""
+
+    from tracing_skill_observability.logging import configure_logging
+
+    logger = logging.Logger("compat-shutdown")
+    provider = configure_logging(
+        service_name="compat-shutdown",
+        log_mode="otlp-only",
+        otlp_endpoint="http://127.0.0.1:9",
+        root_logger=logger,
+    )
+
+    provider.shutdown()

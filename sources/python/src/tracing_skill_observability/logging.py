@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import json
 import logging
 import math
@@ -130,13 +131,15 @@ class _StderrReportingExporter:
         return result
 
     def shutdown(self, timeout_millis: float | None = None) -> None:
-        # OpenTelemetry 1.46 passes the processor's remaining budget as
-        # ``timeout_millis`` (and inspects this signature for the name);
-        # earlier releases call this with no arguments.
-        if timeout_millis is None:
-            self.exporter.shutdown()
-        else:
+        # Recent SDKs hand an exporter the processor's remaining budget as
+        # ``timeout_millis``: 1.46 always, some earlier releases only when the
+        # exporter's signature names it. That check sees this wrapper, not the
+        # exporter inside it, so forward the budget only where the wrapped
+        # exporter takes one (the OTLP exporter does not before 1.46).
+        if timeout_millis is not None and _accepts_timeout(self.exporter.shutdown):
             self.exporter.shutdown(timeout_millis=timeout_millis)
+        else:
+            self.exporter.shutdown()
 
     def _report_failure(self, detail: str) -> None:
         if self._reported_failure:
@@ -300,6 +303,17 @@ def _log_resource(
     service_version: str | None,
 ) -> Resource:
     return create_observability_resource(service_name, service_version)
+
+
+def _accepts_timeout(method: Any) -> bool:
+    try:
+        parameters = inspect.signature(method).parameters
+    except (TypeError, ValueError):
+        return False
+    return "timeout_millis" in parameters or any(
+        parameter.kind is inspect.Parameter.VAR_KEYWORD
+        for parameter in parameters.values()
+    )
 
 
 def _json_safe(value: Any) -> Any:
