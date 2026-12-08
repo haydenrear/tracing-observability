@@ -11,18 +11,17 @@ from threading import Event, Lock, Thread
 from typing import Any
 
 from opentelemetry import trace
-from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.resources import Resource
 
+from ._otel_logs import (
+    BatchLogRecordProcessor,
+    LoggerProvider,
+    LoggingHandler,
+    OTLPLogExporter,
+)
+from ._otel_logs import LogExportResult as _LogExportResult
 from ._resource import create_observability_resource, observability_service_name
 from .tracing import default_endpoint
-
-try:
-    from opentelemetry.sdk._logs.export import LogRecordExportResult as _LogExportResult
-except ImportError:  # OpenTelemetry SDK 1.25 compatibility
-    from opentelemetry.sdk._logs.export import LogExportResult as _LogExportResult
 
 _RESERVED = {
     "args",
@@ -130,8 +129,14 @@ class _StderrReportingExporter:
             self._report_failure("exporter returned failure")
         return result
 
-    def shutdown(self) -> None:
-        self.exporter.shutdown()
+    def shutdown(self, timeout_millis: float | None = None) -> None:
+        # OpenTelemetry 1.46 passes the processor's remaining budget as
+        # ``timeout_millis`` (and inspects this signature for the name);
+        # earlier releases call this with no arguments.
+        if timeout_millis is None:
+            self.exporter.shutdown()
+        else:
+            self.exporter.shutdown(timeout_millis=timeout_millis)
 
     def _report_failure(self, detail: str) -> None:
         if self._reported_failure:

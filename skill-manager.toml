@@ -8,5 +8,5 @@ binary = "tracing-observability-install"
 
 [skill]
 name = "tracing-observability"
-version = "0.5.0"
+version = "0.5.1"
 description = "Python, JVM-native and Rust-native observability: structured logging, W3C-correlated OTLP signals, and bounded fail-open lifecycle behavior."
