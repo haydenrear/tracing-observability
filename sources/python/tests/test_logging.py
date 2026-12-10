@@ -8,15 +8,16 @@ from types import SimpleNamespace
 
 import pytest
 from opentelemetry import trace
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-from opentelemetry.sdk._logs.export import (
-    BatchLogRecordProcessor,
-    InMemoryLogExporter,
-    SimpleLogRecordProcessor,
-)
 from opentelemetry.trace import NonRecordingSpan, SpanContext, TraceFlags
 
 from tracing_skill_observability import logging as observability_logging
+from tracing_skill_observability._otel_logs import (
+    BatchLogRecordProcessor,
+    InMemoryLogExporter,
+    LoggerProvider,
+    LoggingHandler,
+    SimpleLogRecordProcessor,
+)
 from tracing_skill_observability.logging import JsonLogFormatter, configure_logging
 
 

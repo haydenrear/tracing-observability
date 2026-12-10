@@ -462,7 +462,7 @@ wheels = [
 
 [[package]]
 name = "tracing-skill-observability"
-version = "0.4.3"
+version = "0.4.4"
 source = { editable = "." }
 dependencies = [
     { name = "opentelemetry-api" },

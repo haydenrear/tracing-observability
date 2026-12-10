@@ -132,3 +132,13 @@ This gates helper spans/errors/correlation only: explicit provider setup, logs a
 metrics must be gated separately by the owning application before configuration.
 It never disables external SDKs/providers or public W3C inject/extract. Keep direct
 shared decorators; wrapper dispatch remains common cost in enabled/off comparisons.
+
+## OpenTelemetry 1.25 through 1.46 (Python 0.4.4)
+
+OpenTelemetry Python 1.46 made logs stable and removed `LoggingHandler` from
+the SDK, so every earlier release of this package fails at import there with
+`ImportError: cannot import name 'LoggingHandler'`. From 0.4.4 the package
+supports both sides: on 1.46+ it uses the stable `opentelemetry.logs` and
+`opentelemetry.sdk.logs` modules with its own handler, and on 1.25–1.45 the
+SDK's handler as before. A consumer pinned to an older commit of this package
+must either move its pin to 0.4.4 or bound `opentelemetry-*` below 1.46.

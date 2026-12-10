@@ -302,7 +302,7 @@ def test_aggregate_uses_host_provider_resource_for_every_signal():
         import json
         import logging
         from opentelemetry import trace
-        from opentelemetry.sdk._logs.export import InMemoryLogExporter, SimpleLogRecordProcessor
+        from tracing_skill_observability._otel_logs import InMemoryLogExporter, SimpleLogRecordProcessor
         from opentelemetry.sdk.resources import Resource
         from opentelemetry.sdk.trace import TracerProvider
         import tracing_skill_observability as observability
